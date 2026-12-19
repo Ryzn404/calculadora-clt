@@ -1,0 +1,21 @@
+{
+  "name": "calculadora-clt",
+  "version": "1.0.0",
+  "description": "Calculadora CLT 2026: salário líquido, férias, 13º e rescisão com as tabelas oficiais de INSS e IRRF (incluindo a redução da Lei 15.270/2025).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}
