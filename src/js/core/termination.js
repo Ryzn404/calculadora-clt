@@ -1,0 +1,176 @@
+import { InputError } from './errors.js';
+import { applyRateBp, roundDiv } from './money.js';
+import { calculateInss } from './inss.js';
+import { calculateIrrf } from './irrf.js';
+import { thirteenthTaxes } from './thirteenth.js';
+import {
+  parseDate,
+  formatISO,
+  addDays,
+  completeYears,
+  completeMonths,
+  thirteenthAvos,
+  vacationAvos,
+} from './dates.js';
+import { requireCents } from './validate.js';
+
+const COMMERCIAL_MONTH_DAYS = 30;
+
+/** Tipos de rescisão e as opções de aviso prévio que cada um aceita. */
+export const TERMINATION_TYPES = Object.freeze({
+  without_cause: ['indemnified', 'worked'],
+  agreement: ['indemnified', 'worked'],
+  resignation: ['worked', 'not_served', 'waived'],
+  for_cause: [],
+});
+
+function requireDate(field, value, label) {
+  const date = parseDate(value);
+  if (!date) throw new InputError(field, `${label} precisa ser uma data válida.`);
+  return date;
+}
+
+/** Dias trabalhados no mês do desligamento (mês comercial de 30 dias). */
+function salaryBalanceDays(admission, termination) {
+  const day = termination.getUTCDate();
+  const lastDay = new Date(Date.UTC(termination.getUTCFullYear(), termination.getUTCMonth() + 1, 0)).getUTCDate();
+  const endDay = day === lastDay ? COMMERCIAL_MONTH_DAYS : Math.min(day, COMMERCIAL_MONTH_DAYS);
+  const sameMonth =
+    admission.getUTCFullYear() === termination.getUTCFullYear() && admission.getUTCMonth() === termination.getUTCMonth();
+  const startDay = sameMonth ? Math.min(admission.getUTCDate(), endDay) : 1;
+  return endDay - startDay + 1;
+}
+
+function noticeDaysFor(type, yearsOfService, rules) {
+  if (type === 'for_cause') return 0;
+  if (type === 'resignation') return rules.resignationDays; // proporcional só a favor do empregado
+  return Math.min(rules.maxDays, rules.baseDays + rules.daysPerYear * yearsOfService);
+}
+
+/**
+ * Verbas rescisórias de um contrato CLT por prazo indeterminado.
+ *
+ * @param {{ type: 'without_cause'|'resignation'|'agreement'|'for_cause', salary: number,
+ *   admissionDate: string, terminationDate: string,
+ *   notice?: 'indemnified'|'worked'|'not_served'|'waived', expiredVacation?: boolean,
+ *   fgtsBalance?: number|null, dependents?: number, thirteenthAdvance?: number }} input
+ *   valores em centavos; datas "AAAA-MM-DD" (terminationDate = último dia trabalhado / da comunicação)
+ * @param {object} yearData tabelas do ano (data/<ano>.js)
+ */
+export function calculateTermination(input, yearData) {
+  const {
+    type,
+    salary,
+    admissionDate,
+    terminationDate,
+    notice = type === 'resignation' ? 'worked' : 'indemnified',
+    expiredVacation = false,
+    fgtsBalance = null,
+    dependents = 0,
+    thirteenthAdvance = 0,
+  } = input;
+
+  if (!Object.hasOwn(TERMINATION_TYPES, type)) throw new InputError('type', 'Escolha o tipo de rescisão.');
+  requireCents('salary', salary, { positive: true, label: 'O salário' });
+  requireCents('thirteenthAdvance', thirteenthAdvance, { label: 'O adiantamento do 13º' });
+  if (fgtsBalance !== null) requireCents('fgtsBalance', fgtsBalance, { label: 'O saldo do FGTS' });
+  const admission = requireDate('admissionDate', admissionDate, 'A data de admissão');
+  const termination = requireDate('terminationDate', terminationDate, 'A data de desligamento');
+  if (termination < admission) {
+    throw new InputError('terminationDate', 'O desligamento não pode ser antes da admissão.');
+  }
+  const noticeOptions = TERMINATION_TYPES[type];
+  if (noticeOptions.length > 0 && !noticeOptions.includes(notice)) {
+    throw new InputError('notice', 'Essa opção de aviso prévio não vale para este tipo de rescisão.');
+  }
+
+  // Aviso prévio (Lei 12.506/2011; CLT 487 e 484-A).
+  const noticeDays = noticeDaysFor(type, completeYears(admission, termination), yearData.notice);
+  const indemnified = noticeOptions.length > 0 && notice === 'indemnified';
+  const noticeShareBp = type === 'agreement' ? yearData.agreement.noticeShareBp : 10000;
+  const noticePay = indemnified
+    ? roundDiv(BigInt(salary) * BigInt(noticeDays) * BigInt(noticeShareBp), COMMERCIAL_MONTH_DAYS * 10000)
+    : 0;
+  const noticePaidDays = indemnified ? (noticeDays * noticeShareBp) / 10000 : 0;
+  const noticeDeduction = type === 'resignation' && notice === 'not_served' ? salary : 0;
+  // O aviso indenizado integra o tempo de serviço (CLT 487 §1º): projeta 13º e férias.
+  const projectedEnd = indemnified ? addDays(termination, noticeDays) : termination;
+
+  const salaryBalance = roundDiv(salary * salaryBalanceDays(admission, termination), COMMERCIAL_MONTH_DAYS);
+
+  // Justa causa: sem 13º proporcional e sem férias proporcionais (Súmula 171 do TST).
+  const forCause = type === 'for_cause';
+  const thirteenthAvosCount = forCause
+    ? 0
+    : thirteenthAvos(admission, projectedEnd, termination.getUTCFullYear(), yearData.thirteenth.fractionMinDays);
+  const thirteenth = roundDiv(salary * thirteenthAvosCount, 12);
+  const vacationAvosCount = forCause ? 0 : vacationAvos(admission, projectedEnd, yearData.vacation.fractionMinDays);
+  const proportionalVacation = roundDiv(salary * vacationAvosCount, 12);
+  const proportionalVacationBonus = roundDiv(proportionalVacation, yearData.vacation.bonusDivisor);
+  const expiredVacationPay = expiredVacation ? salary : 0;
+  const expiredVacationBonus = roundDiv(expiredVacationPay, yearData.vacation.bonusDivisor);
+
+  // Tributos: saldo pela tabela mensal; 13º em separado. Aviso e férias indenizados
+  // não têm INSS nem IR (Lei 7.713/1988 art. 6º V; IN RFB 1.500/2014 art. 62).
+  const inssSalary = calculateInss(salaryBalance, yearData.inss).total;
+  const irrfSalary = calculateIrrf(
+    { taxableIncome: salaryBalance, inss: inssSalary, dependents },
+    yearData.irrf,
+  ).tax;
+  const taxes13 = thirteenth > 0 ? thirteenthTaxes(thirteenth, dependents, yearData) : null;
+  const inssThirteenth = taxes13 ? taxes13.inss.total : 0;
+  const irrfThirteenth = taxes13 ? taxes13.irrf.tax : 0;
+
+  const grossTotal =
+    salaryBalance +
+    noticePay +
+    thirteenth +
+    proportionalVacation +
+    proportionalVacationBonus +
+    expiredVacationPay +
+    expiredVacationBonus;
+  const deductionsTotal =
+    inssSalary + irrfSalary + inssThirteenth + irrfThirteenth + noticeDeduction + thirteenthAdvance;
+
+  // FGTS: depósito do mês sobre saldo, aviso indenizado e 13º (não incide sobre férias
+  // indenizadas); multa sobre o saldo para fins rescisórios.
+  const monthDeposit = applyRateBp(salaryBalance + noticePay + thirteenth, yearData.fgts.depositRateBp);
+  const estimated = fgtsBalance === null;
+  const balance = estimated
+    ? applyRateBp(salary, yearData.fgts.depositRateBp) * completeMonths(admission, termination)
+    : fgtsBalance;
+  const fineRateBp =
+    type === 'without_cause' ? yearData.fgts.fineRateBp : type === 'agreement' ? yearData.agreement.fineRateBp : 0;
+
+  return {
+    type,
+    noticeDays,
+    noticePaidDays,
+    projectedEnd: formatISO(projectedEnd),
+    thirteenthAvos: thirteenthAvosCount,
+    vacationAvos: vacationAvosCount,
+    salaryBalance,
+    noticePay,
+    thirteenth,
+    proportionalVacation,
+    proportionalVacationBonus,
+    expiredVacationPay,
+    expiredVacationBonus,
+    noticeDeduction,
+    thirteenthAdvance,
+    inssSalary,
+    irrfSalary,
+    inssThirteenth,
+    irrfThirteenth,
+    grossTotal,
+    deductionsTotal,
+    net: Math.max(0, grossTotal - deductionsTotal),
+    fgts: {
+      balance,
+      estimated,
+      monthDeposit,
+      fineRateBp,
+      fine: applyRateBp(balance + monthDeposit, fineRateBp),
+    },
+  };
+}
