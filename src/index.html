@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora CLT 2026: salário líquido, férias, 13º e rescisão</title>
+  <meta name="description" content="Calcule salário líquido, férias, 13º salário e rescisão CLT com as tabelas oficiais de INSS e IRRF de 2026, incluindo a redução da Lei 15.270/2025. Estimativa gratuita, sem cadastro.">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://ryzn404.github.io/calculadora-clt/">
+  <meta name="theme-color" content="#0b5c7a" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12171d" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Calculadora CLT">
+  <meta property="og:title" content="Calculadora CLT 2026">
+  <meta property="og:description" content="Salário líquido, férias, 13º e rescisão com as tabelas oficiais de INSS e IRRF de 2026.">
+  <meta property="og:url" content="https://ryzn404.github.io/calculadora-clt/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    try {
+      var theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) { /* sem localStorage: segue o sistema */ }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <h1 id="titulo">Calculadora CLT 2026</h1>
+        <p class="tagline">Salário líquido, férias, 13º e rescisão</p>
+      </div>
+      <div class="toolbar">
+        <div class="year-picker">
+          <label for="ano">Ano</label>
+          <select id="ano" name="ano"></select>
+        </div>
+        <button type="button" class="btn" id="tema">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          Alternar tema
+        </button>
+        <button type="button" class="btn" id="imprimir">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
+          Imprimir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <p class="disclaimer" role="note"><span class="wrap">Estimativa: não substitui o cálculo do RH ou do contador.</span></p>
+
+  <noscript><p class="disclaimer"><span class="wrap">Esta calculadora precisa de JavaScript ativado para funcionar.</span></p></noscript>
+  <main id="conteudo" class="wrap" tabindex="-1">
+    <div class="tabs" role="tablist" aria-label="Tipo de cálculo">
+      <button type="button" role="tab" id="aba-salario" aria-controls="painel-salario" aria-selected="true">Salário líquido</button>
+      <button type="button" role="tab" id="aba-ferias" aria-controls="painel-ferias" aria-selected="false" tabindex="-1">Férias</button>
+      <button type="button" role="tab" id="aba-decimo-terceiro" aria-controls="painel-decimo-terceiro" aria-selected="false" tabindex="-1">13º salário</button>
+      <button type="button" role="tab" id="aba-rescisao" aria-controls="painel-rescisao" aria-selected="false" tabindex="-1">Rescisão</button>
+    </div>
+
+
+      <section id="painel-salario" class="panel" role="tabpanel" aria-labelledby="aba-salario" tabindex="0" hidden>
+        <div class="layout">
+          <form class="card form-card" id="f-salario" data-tab="salario" novalidate>
+            <h2>Salário líquido</h2>
+          <div class="field">
+            <label for="s-grossSalary">Salário bruto mensal</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="s-grossSalary" name="grossSalary" data-money></div>
+            <p class="error" id="s-grossSalary-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="s-dependents">Dependentes</label>
+            <input type="number" inputmode="numeric" min="0" max="20" step="1" id="s-dependents" name="dependents" aria-describedby="s-dependents-hint">
+            <p class="hint" id="s-dependents-hint">Para a dedução do Imposto de Renda.</p>
+            <p class="error" id="s-dependents-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="s-alimony">Pensão alimentícia</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="s-alimony" name="alimony" data-money aria-describedby="s-alimony-hint"></div>
+            <p class="hint" id="s-alimony-hint">Dedutível do Imposto de Renda.</p>
+            <p class="error" id="s-alimony-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="s-otherDeductions">Outros descontos</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="s-otherDeductions" name="otherDeductions" data-money aria-describedby="s-otherDeductions-hint"></div>
+            <p class="hint" id="s-otherDeductions-hint">Vale-transporte, plano de saúde… Não reduzem o Imposto de Renda.</p>
+            <p class="error" id="s-otherDeductions-error" hidden></p>
+          </div>
+            <div class="actions">
+              <button type="submit" class="btn primary">Calcular</button>
+              <button type="button" class="btn" data-example>Carregar exemplo</button>
+            </div>
+          </form>
+          <div class="card result-card">
+            <h2 class="result-heading">Resultado</h2>
+            <div class="print-summary" data-summary></div>
+            <div class="result" id="r-salario" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="painel-ferias" class="panel" role="tabpanel" aria-labelledby="aba-ferias" tabindex="0" hidden>
+        <div class="layout">
+          <form class="card form-card" id="f-ferias" data-tab="ferias" novalidate>
+            <h2>Férias</h2>
+          <div class="field">
+            <label for="f-salary">Salário mensal</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="f-salary" name="salary" data-money></div>
+            <p class="error" id="f-salary-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-averageExtras">Média de horas extras e adicionais</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="f-averageExtras" name="averageExtras" data-money aria-describedby="f-averageExtras-hint"></div>
+            <p class="hint" id="f-averageExtras-hint">Média dos últimos 12 meses. Deixe em branco se não houver.</p>
+            <p class="error" id="f-averageExtras-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-vacationDays">Dias de férias</label>
+            <input type="number" inputmode="numeric" min="5" max="30" step="1" id="f-vacationDays" name="vacationDays" aria-describedby="f-vacationDays-hint">
+            <p class="hint" id="f-vacationDays-hint">De 5 a 30 dias.</p>
+            <p class="error" id="f-vacationDays-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="f-soldDays">Dias vendidos (abono pecuniário)</label>
+            <input type="number" inputmode="numeric" min="0" max="10" step="1" id="f-soldDays" name="soldDays" aria-describedby="f-soldDays-hint">
+            <p class="hint" id="f-soldDays-hint">Até 10 dias (1/3 das férias).</p>
+            <p class="error" id="f-soldDays-error" hidden></p>
+          </div>
+          <div class="field check">
+            <label for="f-advanceThirteenth"><input type="checkbox" id="f-advanceThirteenth" name="advanceThirteenth"> <span>Adiantar a 1ª parcela do 13º</span></label>
+          </div>
+          <div class="field">
+            <label for="f-dependents">Dependentes</label>
+            <input type="number" inputmode="numeric" min="0" max="20" step="1" id="f-dependents" name="dependents" aria-describedby="f-dependents-hint">
+            <p class="hint" id="f-dependents-hint">Para a dedução do Imposto de Renda.</p>
+            <p class="error" id="f-dependents-error" hidden></p>
+          </div>
+            <div class="actions">
+              <button type="submit" class="btn primary">Calcular</button>
+              <button type="button" class="btn" data-example>Carregar exemplo</button>
+            </div>
+          </form>
+          <div class="card result-card">
+            <h2 class="result-heading">Resultado</h2>
+            <div class="print-summary" data-summary></div>
+            <div class="result" id="r-ferias" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="painel-decimo-terceiro" class="panel" role="tabpanel" aria-labelledby="aba-decimo-terceiro" tabindex="0" hidden>
+        <div class="layout">
+          <form class="card form-card" id="f-decimo-terceiro" data-tab="decimo-terceiro" novalidate>
+            <h2>13º salário</h2>
+          <div class="field">
+            <label for="d-salary">Salário mensal</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="d-salary" name="salary" data-money></div>
+            <p class="error" id="d-salary-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="d-averageExtras">Média de horas extras e adicionais</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="d-averageExtras" name="averageExtras" data-money aria-describedby="d-averageExtras-hint"></div>
+            <p class="hint" id="d-averageExtras-hint">Deixe em branco se não houver.</p>
+            <p class="error" id="d-averageExtras-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="d-months">Meses trabalhados no ano</label>
+            <input type="number" inputmode="numeric" min="1" max="12" step="1" id="d-months" name="months" aria-describedby="d-months-hint">
+            <p class="hint" id="d-months-hint">Conte os meses com 15 dias ou mais de trabalho.</p>
+            <p class="error" id="d-months-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="d-dependents">Dependentes</label>
+            <input type="number" inputmode="numeric" min="0" max="20" step="1" id="d-dependents" name="dependents" aria-describedby="d-dependents-hint">
+            <p class="hint" id="d-dependents-hint">Para a dedução do Imposto de Renda.</p>
+            <p class="error" id="d-dependents-error" hidden></p>
+          </div>
+            <div class="actions">
+              <button type="submit" class="btn primary">Calcular</button>
+              <button type="button" class="btn" data-example>Carregar exemplo</button>
+            </div>
+          </form>
+          <div class="card result-card">
+            <h2 class="result-heading">Resultado</h2>
+            <div class="print-summary" data-summary></div>
+            <div class="result" id="r-decimo-terceiro" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="painel-rescisao" class="panel" role="tabpanel" aria-labelledby="aba-rescisao" tabindex="0" hidden>
+        <div class="layout">
+          <form class="card form-card" id="f-rescisao" data-tab="rescisao" novalidate>
+            <h2>Rescisão</h2>
+          <div class="field">
+            <label for="r-type">Tipo de rescisão</label>
+            <select id="r-type" name="type"></select>
+            <p class="error" id="r-type-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="r-salary">Último salário mensal</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="r-salary" name="salary" data-money></div>
+            <p class="error" id="r-salary-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="r-admissionDate">Data de admissão</label>
+            <input type="date" id="r-admissionDate" name="admissionDate">
+            <p class="error" id="r-admissionDate-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="r-terminationDate">Data do desligamento</label>
+            <input type="date" id="r-terminationDate" name="terminationDate" aria-describedby="r-terminationDate-hint">
+            <p class="hint" id="r-terminationDate-hint">Último dia trabalhado ou da comunicação.</p>
+            <p class="error" id="r-terminationDate-error" hidden></p>
+          </div>
+          <div class="field" id="r-notice-field">
+            <label for="r-notice">Aviso prévio</label>
+            <select id="r-notice" name="notice"></select>
+            <p class="error" id="r-notice-error" hidden></p>
+          </div>
+          <div class="field check">
+            <label for="r-expiredVacation"><input type="checkbox" id="r-expiredVacation" name="expiredVacation"> <span>Tenho férias vencidas não gozadas (1 período)</span></label>
+          </div>
+          <div class="field">
+            <label for="r-fgtsBalance">Saldo do FGTS (opcional)</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="r-fgtsBalance" name="fgtsBalance" data-money aria-describedby="r-fgtsBalance-hint"></div>
+            <p class="hint" id="r-fgtsBalance-hint">Deixe em branco para estimarmos 8% do salário por mês.</p>
+            <p class="error" id="r-fgtsBalance-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="r-thirteenthAdvance">1ª parcela do 13º já recebida (opcional)</label>
+            <div class="money"><span aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" id="r-thirteenthAdvance" name="thirteenthAdvance" data-money></div>
+            <p class="error" id="r-thirteenthAdvance-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="r-dependents">Dependentes</label>
+            <input type="number" inputmode="numeric" min="0" max="20" step="1" id="r-dependents" name="dependents" aria-describedby="r-dependents-hint">
+            <p class="hint" id="r-dependents-hint">Para a dedução do Imposto de Renda.</p>
+            <p class="error" id="r-dependents-error" hidden></p>
+          </div>
+            <div class="actions">
+              <button type="submit" class="btn primary">Calcular</button>
+              <button type="button" class="btn" data-example>Carregar exemplo</button>
+            </div>
+          </form>
+          <div class="card result-card">
+            <h2 class="result-heading">Resultado</h2>
+            <div class="print-summary" data-summary></div>
+            <div class="result" id="r-rescisao" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="disclaimer-inline">Estimativa: não substitui o cálculo do RH ou do contador.</p>
+      <h2>Fontes oficiais</h2>
+      <ul class="sources" id="fontes"></ul>
+      <p class="repo">Código aberto em <a href="https://github.com/Ryzn404/calculadora-clt" target="_blank" rel="noopener">github.com/Ryzn404/calculadora-clt</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
