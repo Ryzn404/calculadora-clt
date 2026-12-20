@@ -34,11 +34,12 @@ function requireDate(field, value, label) {
 function salaryBalanceDays(admission, termination) {
   const day = termination.getUTCDate();
   const lastDay = new Date(Date.UTC(termination.getUTCFullYear(), termination.getUTCMonth() + 1, 0)).getUTCDate();
-  const endDay = day === lastDay ? COMMERCIAL_MONTH_DAYS : Math.min(day, COMMERCIAL_MONTH_DAYS);
   const sameMonth =
     admission.getUTCFullYear() === termination.getUTCFullYear() && admission.getUTCMonth() === termination.getUTCMonth();
-  const startDay = sameMonth ? Math.min(admission.getUTCDate(), endDay) : 1;
-  return endDay - startDay + 1;
+  const startDay = sameMonth ? admission.getUTCDate() : 1;
+  // Mês inteiro vale 30 dias; mês parcial conta os dias corridos (máximo 30).
+  if (startDay === 1 && day === lastDay) return COMMERCIAL_MONTH_DAYS;
+  return Math.min(day - startDay + 1, COMMERCIAL_MONTH_DAYS);
 }
 
 function noticeDaysFor(type, yearsOfService, rules) {
@@ -107,6 +108,13 @@ export function calculateTermination(input, yearData) {
   const vacationAvosCount = forCause ? 0 : vacationAvos(admission, projectedEnd, yearData.vacation.fractionMinDays);
   const proportionalVacation = roundDiv(salary * vacationAvosCount, 12);
   const proportionalVacationBonus = roundDiv(proportionalVacation, yearData.vacation.bonusDivisor);
+  // Período aquisitivo que se fecha no último dia ou dentro da projeção do aviso:
+  // férias integrais indenizadas (CLT 146 e 487 §1º), sem depender da marcação de vencidas.
+  const completedPeriods = forCause
+    ? 0
+    : completeYears(admission, projectedEnd) - completeYears(admission, addDays(termination, -1));
+  const completedVacationPay = salary * completedPeriods;
+  const completedVacationBonus = roundDiv(completedVacationPay, yearData.vacation.bonusDivisor);
   const expiredVacationPay = expiredVacation ? salary : 0;
   const expiredVacationBonus = roundDiv(expiredVacationPay, yearData.vacation.bonusDivisor);
 
@@ -127,14 +135,18 @@ export function calculateTermination(input, yearData) {
     thirteenth +
     proportionalVacation +
     proportionalVacationBonus +
+    completedVacationPay +
+    completedVacationBonus +
     expiredVacationPay +
     expiredVacationBonus;
   const deductionsTotal =
     inssSalary + irrfSalary + inssThirteenth + irrfThirteenth + noticeDeduction + thirteenthAdvance;
 
   // FGTS: depósito do mês sobre saldo, aviso indenizado e 13º (não incide sobre férias
-  // indenizadas); multa sobre o saldo para fins rescisórios.
-  const monthDeposit = applyRateBp(salaryBalance + noticePay + thirteenth, yearData.fgts.depositRateBp);
+  // indenizadas); multa sobre o saldo para fins rescisórios. O FGTS da parte do 13º
+  // já adiantada foi depositado quando ela foi paga.
+  const thirteenthFgtsBase = Math.max(0, thirteenth - thirteenthAdvance);
+  const monthDeposit = applyRateBp(salaryBalance + noticePay + thirteenthFgtsBase, yearData.fgts.depositRateBp);
   const estimated = fgtsBalance === null;
   const balance = estimated
     ? applyRateBp(salary, yearData.fgts.depositRateBp) * completeMonths(admission, termination)
@@ -154,6 +166,8 @@ export function calculateTermination(input, yearData) {
     thirteenth,
     proportionalVacation,
     proportionalVacationBonus,
+    completedVacationPay,
+    completedVacationBonus,
     expiredVacationPay,
     expiredVacationBonus,
     noticeDeduction,

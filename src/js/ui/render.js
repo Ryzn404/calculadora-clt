@@ -14,7 +14,7 @@ export function formatDateBR(iso) {
   return `${day}/${month}/${year}`;
 }
 
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+const plural = (count, one, many) => `${String(count).replace('.', ',')} ${count === 1 ? one : many}`;
 
 // ---------- blocos reutilizáveis ----------
 
@@ -218,6 +218,8 @@ export function renderTermination(r, input) {
           [`13º proporcional (${r.thirteenthAvos}/12)`, r.thirteenth, { optional: true }],
           [`Férias proporcionais (${r.vacationAvos}/12)`, r.proportionalVacation, { optional: true }],
           ['1/3 das férias proporcionais', r.proportionalVacationBonus, { optional: true }],
+          ['Férias do período completado', r.completedVacationPay, { optional: true }],
+          ['1/3 das férias do período completado', r.completedVacationBonus, { optional: true }],
           ['Férias vencidas', r.expiredVacationPay, { optional: true }],
           ['1/3 das férias vencidas', r.expiredVacationBonus, { optional: true }],
           ['Total bruto', r.grossTotal, { total: true }],

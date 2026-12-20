@@ -91,12 +91,13 @@ Onde a lei deixa margem, a calculadora segue a leitura abaixo:
 5. **Aviso prévio proporcional.** São 3 dias por ano completo; com 1 ano de casa são 33 dias (Nota Técnica 184/2012 do MTE). A proporcionalidade vale só a favor do empregado: no pedido de demissão o aviso é sempre de 30 dias ([TRT-3](https://portal.trt3.jus.br/internet/conheca-o-trt/comunicacao/noticias-juridicas/importadas-2013-2014/proporcionalidade-do-aviso-previo-so-se-aplica-a-empregados-01-03-2013-06-00-acs)).
 6. **Aviso trabalhado.** A calculadora considera que o período inteiro foi trabalhado, sem indenizar nem projetar dias extras.
 7. **Projeção do aviso.** O aviso indenizado conta como tempo de serviço (CLT, art. 487 §1º) e aumenta os avos de 13º e de férias. No acordo, só a metade do aviso é paga, mas o período inteiro é projetado, porque o art. 484-A reduz o valor do aviso e não o tempo de serviço.
-8. **Saldo de salário.** Mês comercial de 30 dias; desligamento no último dia do mês conta 30 dias.
+8. **Saldo de salário.** Mês comercial de 30 dias; desligamento no último dia do mês conta 30 dias. Admissão no mesmo mês conta os dias corridos.
 9. **Datas de fim de mês.** Um período iniciado em 31/01 ou 29/02 vence no dia seguinte quando o mês final não tem esse dia (Código Civil, art. 132 §3º).
 10. **13º na rescisão.** Os avos vão até o fim do aviso projetado, mesmo que caia no ano seguinte, e são tributados juntos.
 11. **Tributos na rescisão.** Aviso prévio indenizado e férias indenizadas + 1/3 ficam sem INSS e sem IR (Lei 7.713/1988, art. 6º V; IN RFB 1.500/2014, art. 62). O saldo de salário segue a tabela mensal, e o 13º tem INSS e IR calculados em separado.
-12. **FGTS.** O depósito do mês incide sobre saldo de salário, aviso indenizado e 13º, mas não sobre férias indenizadas. A multa incide sobre o saldo informado mais esse depósito. Sem saldo informado, a calculadora estima 8% do salário por mês completo de contrato, sem juros, correção, 13º ou férias.
+12. **FGTS.** O depósito do mês incide sobre saldo de salário, aviso indenizado e 13º, mas não sobre férias indenizadas. A multa incide sobre o saldo informado mais esse depósito. Sem saldo informado, a calculadora estima 8% do salário por mês completo de contrato, sem juros, correção, 13º ou férias. A parte do 13º já adiantada não entra no depósito do mês, porque o FGTS dela foi depositado quando foi paga.
 13. **Aviso não cumprido.** No pedido de demissão, o desconto de 30 dias não altera a base do INSS e do IR, e o líquido nunca fica negativo.
+14. **Período de férias completado.** Se o período aquisitivo se fecha no último dia trabalhado ou dentro da projeção do aviso, as férias integrais + 1/3 entram automaticamente (CLT, arts. 146 e 487 §1º). A opção "férias vencidas" serve só para um período anterior ainda não gozado.
 
 ## Decisões e trade-offs
 
