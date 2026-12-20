@@ -133,7 +133,7 @@ export default {
       url: 'https://www.planalto.gov.br/ccivil_03/leis/l4090.htm',
     },
     installments: {
-      validFrom: '1965-07-16',
+      validFrom: '1965-08-13',
       source: {
         label: 'Lei nº 4.749/1965 — 1ª parcela até novembro, 2ª até 20 de dezembro',
         url: 'https://www.planalto.gov.br/ccivil_03/leis/l4749.htm',

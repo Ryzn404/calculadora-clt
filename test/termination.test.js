@@ -190,3 +190,26 @@ test('entradas inválidas', () => {
   assert.throws(() => calculateTermination({ ...base, notice: 'not_served' }, data), field('notice'));
   assert.throws(() => calculateTermination({ ...base, salary: 0 }, data), field('salary'));
 });
+
+test('período aquisitivo completado pela projeção do aviso vira férias integrais', () => {
+  const base = { type: 'without_cause', salary: 300000, admissionDate: '2025-07-01', notice: 'indemnified' };
+  for (const terminationDate of ['2026-05-30', '2026-05-31', '2026-06-01']) {
+    const r = calculateTermination({ ...base, terminationDate }, data);
+    const vacation = r.proportionalVacation + r.proportionalVacationBonus + r.completedVacationPay + r.completedVacationBonus;
+    assert.equal(vacation, 400000, terminationDate);
+  }
+});
+
+test('FGTS do mês não incide de novo sobre o 13º já adiantado', () => {
+  const input = { type: 'without_cause', salary: 300000, admissionDate: '2023-03-01', terminationDate: '2026-06-15', notice: 'indemnified', fgtsBalance: 1000000 };
+  const plain = calculateTermination(input, data);
+  const adv = calculateTermination({ ...input, thirteenthAdvance: 150000 }, data);
+  assert.equal(adv.fgts.monthDeposit, plain.fgts.monthDeposit - 12000);
+});
+
+test('saldo com admissão e desligamento no mesmo fevereiro conta dias reais', () => {
+  const base = { type: 'resignation', salary: 300000, notice: 'waived' };
+  assert.equal(calculateTermination({ ...base, admissionDate: '2026-02-28', terminationDate: '2026-02-28' }, data).salaryBalance, 10000);
+  assert.equal(calculateTermination({ ...base, admissionDate: '2026-02-27', terminationDate: '2026-02-28' }, data).salaryBalance, 20000);
+  assert.equal(calculateTermination({ ...base, admissionDate: '2026-02-01', terminationDate: '2026-02-28' }, data).salaryBalance, 300000);
+});
