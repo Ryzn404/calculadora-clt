@@ -56,6 +56,7 @@
   <p class="disclaimer" role="note"><span class="wrap">Estimativa: não substitui o cálculo do RH ou do contador.</span></p>
 
   <noscript><p class="disclaimer"><span class="wrap">Esta calculadora precisa de JavaScript ativado para funcionar.</span></p></noscript>
+  <p class="sr-only" id="aviso-leitor" role="status"></p>
   <main id="conteudo" class="wrap" tabindex="-1">
     <div class="tabs" role="tablist" aria-label="Tipo de cálculo">
       <button type="button" role="tab" id="aba-salario" aria-controls="painel-salario" aria-selected="true">Salário líquido</button>
@@ -65,7 +66,7 @@
     </div>
 
 
-      <section id="painel-salario" class="panel" role="tabpanel" aria-labelledby="aba-salario" tabindex="0" hidden>
+      <section id="painel-salario" class="panel" role="tabpanel" aria-labelledby="aba-salario" hidden>
         <div class="layout">
           <form class="card form-card" id="f-salario" data-tab="salario" novalidate>
             <h2>Salário líquido</h2>
@@ -100,12 +101,12 @@
           <div class="card result-card">
             <h2 class="result-heading">Resultado</h2>
             <div class="print-summary" data-summary></div>
-            <div class="result" id="r-salario" aria-live="polite"></div>
+            <div class="result" id="r-salario"></div>
           </div>
         </div>
       </section>
 
-      <section id="painel-ferias" class="panel" role="tabpanel" aria-labelledby="aba-ferias" tabindex="0" hidden>
+      <section id="painel-ferias" class="panel" role="tabpanel" aria-labelledby="aba-ferias" hidden>
         <div class="layout">
           <form class="card form-card" id="f-ferias" data-tab="ferias" novalidate>
             <h2>Férias</h2>
@@ -149,12 +150,12 @@
           <div class="card result-card">
             <h2 class="result-heading">Resultado</h2>
             <div class="print-summary" data-summary></div>
-            <div class="result" id="r-ferias" aria-live="polite"></div>
+            <div class="result" id="r-ferias"></div>
           </div>
         </div>
       </section>
 
-      <section id="painel-decimo-terceiro" class="panel" role="tabpanel" aria-labelledby="aba-decimo-terceiro" tabindex="0" hidden>
+      <section id="painel-decimo-terceiro" class="panel" role="tabpanel" aria-labelledby="aba-decimo-terceiro" hidden>
         <div class="layout">
           <form class="card form-card" id="f-decimo-terceiro" data-tab="decimo-terceiro" novalidate>
             <h2>13º salário</h2>
@@ -189,12 +190,12 @@
           <div class="card result-card">
             <h2 class="result-heading">Resultado</h2>
             <div class="print-summary" data-summary></div>
-            <div class="result" id="r-decimo-terceiro" aria-live="polite"></div>
+            <div class="result" id="r-decimo-terceiro"></div>
           </div>
         </div>
       </section>
 
-      <section id="painel-rescisao" class="panel" role="tabpanel" aria-labelledby="aba-rescisao" tabindex="0" hidden>
+      <section id="painel-rescisao" class="panel" role="tabpanel" aria-labelledby="aba-rescisao" hidden>
         <div class="layout">
           <form class="card form-card" id="f-rescisao" data-tab="rescisao" novalidate>
             <h2>Rescisão</h2>
@@ -226,6 +227,7 @@
           </div>
           <div class="field check">
             <label for="r-expiredVacation"><input type="checkbox" id="r-expiredVacation" name="expiredVacation"> <span>Tenho férias vencidas não gozadas de um período anterior (1 período; o período que se fecha no desligamento ou no aviso já entra sozinho)</span></label>
+            <p class="error" id="r-expiredVacation-error" hidden></p>
           </div>
           <div class="field">
             <label for="r-fgtsBalance">Saldo do FGTS (opcional)</label>
@@ -252,7 +254,7 @@
           <div class="card result-card">
             <h2 class="result-heading">Resultado</h2>
             <div class="print-summary" data-summary></div>
-            <div class="result" id="r-rescisao" aria-live="polite"></div>
+            <div class="result" id="r-rescisao"></div>
           </div>
         </div>
       </section>

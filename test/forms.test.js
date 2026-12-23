@@ -58,3 +58,19 @@ test('readCheckbox: lê checked e ignora campo ausente', () => {
   assert.equal(readCheckbox(form, 'advanceThirteenth'), true);
   assert.equal(readCheckbox(form, 'outro'), false);
 });
+
+test('readMoney: valor acima do limite lança InputError', () => {
+  assert.equal(readMoney(fake({ salary: '100.000.000,00' }), 'salary'), 10_000_000_000);
+  assertInputError(() => readMoney(fake({ salary: '100.000.000,01' }), 'salary'), 'salary');
+});
+
+test('readInt: vazio usa emptyValue, mas texto que o navegador recusou é erro', () => {
+  assert.equal(readInt(fake({ dependents: '' }), 'dependents', { emptyValue: 0 }), 0);
+  const refused = { elements: { dependents: { value: '', validity: { badInput: true } } } };
+  assertInputError(() => readInt(refused, 'dependents', { emptyValue: 0 }), 'dependents');
+});
+
+test('readInt: a mensagem concorda com o rótulo', () => {
+  assert.throws(() => readInt(fake({ m: '' }), 'm', { label: 'Os meses' }), /Os meses precisam ser/);
+  assert.throws(() => readInt(fake({ m: '' }), 'm', { label: 'O número' }), /O número precisa ser/);
+});

@@ -103,8 +103,11 @@ function irrfDetails(irrf, taxableIncome, { title = 'Memória de cálculo: Impos
 
 // ---------- resultados por aba ----------
 
+const OVER_DEDUCTED = 'Os descontos passam do valor a receber, por isso o líquido aparece como zero.';
+
 export function renderSalary(r) {
   return `${netBox('Salário líquido', r.net)}
+    ${r.totalDeductions > r.gross ? note(OVER_DEDUCTED) : ''}
     ${table('Resultado do salário líquido', [
       { title: 'Proventos', rows: [['Salário bruto', r.gross]] },
       {
@@ -122,7 +125,7 @@ export function renderSalary(r) {
       <small>Depositado pela empresa, não sai do seu salário.</small></p>
     <h3 class="memo-title">Memória de cálculo</h3>
     ${inssDetails(r.inss)}
-    ${irrfDetails(r.irrf, r.inss.base)}`;
+    ${irrfDetails(r.irrf, r.gross)}`;
 }
 
 export function renderVacation(r) {
@@ -151,7 +154,7 @@ export function renderVacation(r) {
     <h3 class="memo-title">Memória de cálculo</h3>
     <p class="info"><span>Base mensal (salário + média de extras)</span> <strong>${formatBRL(r.monthlyPay)}</strong></p>
     ${inssDetails(r.inss)}
-    ${irrfDetails(r.irrf, r.inss.base)}`;
+    ${irrfDetails(r.irrf, r.vacationPay + r.vacationBonus)}`;
 }
 
 export function renderThirteenth(r) {
@@ -161,7 +164,6 @@ export function renderThirteenth(r) {
         title: 'Proventos',
         rows: [
           [`13º bruto (${r.months}/12)`, r.gross],
-          ['1ª parcela, até 30/11 (sem descontos)', r.firstInstallment],
         ],
       },
       {
@@ -174,7 +176,7 @@ export function renderThirteenth(r) {
       {
         title: 'Parcelas',
         rows: [
-          ['1ª parcela, até 30/11', r.firstInstallment],
+          ['1ª parcela, até 30/11 (sem descontos)', r.firstInstallment],
           ['2ª parcela, até 20/12', r.secondInstallment],
           ['Total líquido', r.totalNet, { total: true }],
         ],
@@ -185,7 +187,7 @@ export function renderThirteenth(r) {
     <h3 class="memo-title">Memória de cálculo</h3>
     <p class="info"><span>Base mensal (salário + média de extras)</span> <strong>${formatBRL(r.monthlyPay)}</strong></p>
     ${inssDetails(r.inss)}
-    ${irrfDetails(r.irrf, r.inss.base)}`;
+    ${irrfDetails(r.irrf, r.gross)}`;
 }
 
 const TERMINATION_NOTES = {
@@ -195,7 +197,7 @@ const TERMINATION_NOTES = {
   for_cause: 'Dispensa por justa causa: sem multa do FGTS e sem saque do saldo.',
 };
 
-export function renderTermination(r, input) {
+export function renderTermination(r, input, tablesYear) {
   const fgts = r.fgts;
   const noticeLabel =
     r.noticePaidDays === r.noticeDays
@@ -205,10 +207,17 @@ export function renderTermination(r, input) {
   if (r.noticePay > 0) {
     notes.push(`O aviso indenizado projeta o fim do contrato até ${formatDateBR(r.projectedEnd)}, o que conta para 13º e férias proporcionais.`);
   }
+  if (input.notice === 'worked' && r.noticeDays > 30) {
+    notes.push(`Aviso trabalhado de ${r.noticeDays} dias: a conta considera todos trabalhados até a data do desligamento. Se a empresa pagar em dinheiro os dias acima de 30, esse valor não está aqui.`);
+  }
+  if (Number(input.terminationDate.slice(0, 4)) !== tablesYear) {
+    notes.push(`O desligamento não é de ${tablesYear}, mas o cálculo usa as tabelas de ${tablesYear}: INSS e IR podem ser diferentes.`);
+  }
   if (TERMINATION_NOTES[input.type]) notes.push(TERMINATION_NOTES[input.type]);
   if (r.noticeDeduction > 0) notes.push('Aviso prévio não cumprido: a empresa pode descontar um salário.');
   const fineText = fgts.fineRateBp > 0 ? `Multa rescisória (${formatRateBp(fgts.fineRateBp)})` : 'Multa rescisória (não há)';
   return `${netBox('Total líquido da rescisão', r.net)}
+    ${r.deductionsTotal > r.grossTotal ? note(OVER_DEDUCTED) : ''}
     ${table('Resultado da rescisão', [
       {
         title: 'Proventos',
@@ -249,8 +258,9 @@ export function renderTermination(r, input) {
         ],
       },
     ])}
-    ${fgts.estimated ? note('Saldo estimado em 8% do salário por mês trabalhado. Informe o saldo do extrato para um valor mais exato.') : ''}
-    ${note('A multa incide sobre o saldo mais o depósito do mês. Aviso e férias indenizados não têm INSS nem IR.')}
+    ${fgts.estimated ? note('Saldo estimado em 8% do salário por mês trabalhado antes do mês da rescisão. Informe o saldo do extrato para um valor mais exato.') : ''}
+    ${fgts.fineRateBp > 0 ? note('A multa incide sobre o saldo mais o depósito do mês.') : ''}
+    ${note('Aviso e férias indenizados não têm INSS nem IR.')}
     ${notes.map(note).join('')}`;
 }
 
