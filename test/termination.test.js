@@ -239,3 +239,9 @@ test('saldo estimado do FGTS não repete o mês da rescisão', () => {
   assert.equal(balance('2026-01-16', '2026-03-10'), 36800); // 16 dias de janeiro + fevereiro
   assert.equal(balance('2026-03-02', '2026-03-31'), 0);
 });
+
+test('datas fora de 1950 a 2100 são recusadas como erro de digitação', () => {
+  const base = { type: 'without_cause', salary: 300000, admissionDate: '2023-03-01', terminationDate: '2026-06-15' };
+  assert.throws(() => calculateTermination({ ...base, admissionDate: '0202-03-01' }, data), (e) => e.field === 'admissionDate');
+  assert.throws(() => calculateTermination({ ...base, terminationDate: '9999-12-31' }, data), (e) => e.field === 'terminationDate');
+});

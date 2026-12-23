@@ -46,6 +46,7 @@ Testes: `npm test` (usa o `node --test`, sem dependências). Lint: `npm install`
 flowchart LR
   subgraph Navegador
     HTML[index.html + styles.css] --> APP[js/app.js<br>abas, tema, ano]
+    APP --> TABS[js/ui/tabs.js<br>aba pelo endereço]
     APP --> FORMS[js/ui/forms.js<br>lê e valida campos]
     APP --> RENDER[js/ui/render.js<br>memória de cálculo]
   end

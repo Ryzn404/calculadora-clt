@@ -150,7 +150,8 @@ export function renderVacation(r) {
         ],
       },
     ])}
-    ${note('INSS e IR só sobre férias + 1/3; o IR das férias é calculado separado do salário do mês. Abono pecuniário, seu 1/3 e o adiantamento do 13º são isentos de INSS e IR.')}
+    ${note('INSS e IR só sobre férias + 1/3; o IR das férias é calculado separado do salário do mês. Abono pecuniário e seu 1/3 são isentos de INSS e IR.')}
+    ${r.thirteenthAdvance > 0 ? note('O adiantamento do 13º vem sem descontos agora: o INSS e o IR saem na 2ª parcela.') : ''}
     <h3 class="memo-title">Memória de cálculo</h3>
     <p class="info"><span>Base mensal (salário + média de extras)</span> <strong>${formatBRL(r.monthlyPay)}</strong></p>
     ${inssDetails(r.inss)}

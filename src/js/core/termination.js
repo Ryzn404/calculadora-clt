@@ -14,6 +14,9 @@ import {
 import { requireCents } from './validate.js';
 
 const COMMERCIAL_MONTH_DAYS = 30;
+// Fora disso é erro de digitação (ano 0202, 9999).
+const MIN_YEAR = 1950;
+const MAX_YEAR = 2100;
 
 /** Tipos de rescisão e as opções de aviso prévio que cada um aceita. */
 export const TERMINATION_TYPES = Object.freeze({
@@ -26,6 +29,10 @@ export const TERMINATION_TYPES = Object.freeze({
 function requireDate(field, value, label) {
   const date = parseDate(value);
   if (!date) throw new InputError(field, `${label} precisa ser uma data válida.`);
+  const year = date.getUTCFullYear();
+  if (year < MIN_YEAR || year > MAX_YEAR) {
+    throw new InputError(field, `${label} precisa ficar entre ${MIN_YEAR} e ${MAX_YEAR}.`);
+  }
   return date;
 }
 

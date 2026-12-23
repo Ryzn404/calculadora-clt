@@ -46,3 +46,10 @@ test('tabFromHash só aceita abas que existem', () => {
   assert.equal(tabFromHash('#constructor', ids), null);
   assert.equal(tabFromHash('', ids), null);
 });
+
+test('férias: o adiantamento do 13º não é chamado de isento', () => {
+  const html = (advanceThirteenth) => renderVacation(calculateVacation({ salary: 380000, advanceThirteenth }, data));
+  assert.match(html(true), /adiantamento do 13º vem sem descontos agora/);
+  assert.doesNotMatch(html(true), /13º são isentos/);
+  assert.doesNotMatch(html(false), /adiantamento do 13º/);
+});
