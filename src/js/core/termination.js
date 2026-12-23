@@ -8,7 +8,6 @@ import {
   formatISO,
   addDays,
   completeYears,
-  completeMonths,
   thirteenthAvos,
   vacationAvos,
 } from './dates.js';
@@ -40,6 +39,17 @@ function salaryBalanceDays(admission, termination) {
   // Mês inteiro vale 30 dias; mês parcial conta os dias corridos (máximo 30).
   if (startDay === 1 && day === lastDay) return COMMERCIAL_MONTH_DAYS;
   return Math.min(day - startDay + 1, COMMERCIAL_MONTH_DAYS);
+}
+
+/** Dias comerciais (mês = 30) da admissão até o fim do mês anterior ao desligamento. */
+function daysBeforeMonth(admission, termination) {
+  const months =
+    (termination.getUTCFullYear() - admission.getUTCFullYear()) * 12 +
+    termination.getUTCMonth() -
+    admission.getUTCMonth();
+  if (months === 0) return 0;
+  const endOfFirstMonth = new Date(Date.UTC(admission.getUTCFullYear(), admission.getUTCMonth() + 1, 0));
+  return salaryBalanceDays(admission, endOfFirstMonth) + (months - 1) * COMMERCIAL_MONTH_DAYS;
 }
 
 function noticeDaysFor(type, yearsOfService, rules) {
@@ -85,6 +95,12 @@ export function calculateTermination(input, yearData) {
     throw new InputError('notice', 'Essa opção de aviso prévio não vale para este tipo de rescisão.');
   }
 
+  // Períodos aquisitivos fechados antes do último dia: só eles podem ter férias vencidas.
+  const yearsBefore = completeYears(admission, addDays(termination, -1));
+  if (expiredVacation && yearsBefore < 1) {
+    throw new InputError('expiredVacation', 'Só há férias vencidas depois de um ano completo de contrato.');
+  }
+
   // Aviso prévio (Lei 12.506/2011; CLT 487 e 484-A).
   const noticeDays = noticeDaysFor(type, completeYears(admission, termination), yearData.notice);
   const indemnified = noticeOptions.length > 0 && notice === 'indemnified';
@@ -110,9 +126,8 @@ export function calculateTermination(input, yearData) {
   const proportionalVacationBonus = roundDiv(proportionalVacation, yearData.vacation.bonusDivisor);
   // Período aquisitivo que se fecha no último dia ou dentro da projeção do aviso:
   // férias integrais indenizadas (CLT 146 e 487 §1º), sem depender da marcação de vencidas.
-  const completedPeriods = forCause
-    ? 0
-    : completeYears(admission, projectedEnd) - completeYears(admission, addDays(termination, -1));
+  // Vale também na justa causa: é direito já adquirido (CLT 146, caput), e ela não tem projeção.
+  const completedPeriods = completeYears(admission, projectedEnd) - yearsBefore;
   const completedVacationPay = salary * completedPeriods;
   const completedVacationBonus = roundDiv(completedVacationPay, yearData.vacation.bonusDivisor);
   const expiredVacationPay = expiredVacation ? salary : 0;
@@ -149,7 +164,10 @@ export function calculateTermination(input, yearData) {
   const monthDeposit = applyRateBp(salaryBalance + noticePay + thirteenthFgtsBase, yearData.fgts.depositRateBp);
   const estimated = fgtsBalance === null;
   const balance = estimated
-    ? applyRateBp(salary, yearData.fgts.depositRateBp) * completeMonths(admission, termination)
+    ? applyRateBp(
+        roundDiv(BigInt(salary) * BigInt(daysBeforeMonth(admission, termination)), COMMERCIAL_MONTH_DAYS),
+        yearData.fgts.depositRateBp,
+      )
     : fgtsBalance;
   const fineRateBp =
     type === 'without_cause' ? yearData.fgts.fineRateBp : type === 'agreement' ? yearData.agreement.fineRateBp : 0;
