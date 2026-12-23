@@ -1,8 +1,10 @@
 // Leitura e validação dos campos de formulário. Funções puras: só dependem de
 // `form.elements[nome]` (com `value` e, nos checkboxes, `checked`), o que permite testá-las sem DOM.
 import { InputError } from '../core/errors.js';
-import { parseBRL } from '../core/money.js';
+import { formatBRL, parseBRL } from '../core/money.js';
 
+// Limite de digitação: bem acima de qualquer caso real e longe do limite dos inteiros seguros.
+const MAX_MONEY_CENTS = 10_000_000_000;
 const MONEY_MESSAGE = 'Informe um valor em reais, como 3.500,00.';
 
 function rawValue(form, name) {
@@ -25,6 +27,7 @@ export function readMoney(form, name, { required = false, emptyValue = 0 } = {})
   }
   const cents = parseBRL(text);
   if (cents === null) throw new InputError(name, MONEY_MESSAGE);
+  if (cents > MAX_MONEY_CENTS) throw new InputError(name, `Informe um valor de até ${formatBRL(MAX_MONEY_CENTS)}.`);
   return cents;
 }
 
@@ -32,16 +35,20 @@ export function readMoney(form, name, { required = false, emptyValue = 0 } = {})
  * Lê um número inteiro dentro de um intervalo.
  * @param {{ elements: object }} form
  * @param {string} name
- * @param {{ min?: number, max?: number, label?: string }} [options]
+ * @param {{ min?: number, max?: number, label?: string, emptyValue?: number }} [options] emptyValue: valor quando vazio; sem ele, vazio é erro
  * @returns {number}
  */
-export function readInt(form, name, { min = 0, max, label = 'Este campo' } = {}) {
+export function readInt(form, name, { min = 0, max, label = 'Este campo', emptyValue } = {}) {
   const text = rawValue(form, name);
+  // Com texto inválido, o input numérico devolve value vazio e badInput verdadeiro.
+  const refused = Boolean(form.elements[name]?.validity?.badInput);
+  if (text === '' && !refused && emptyValue !== undefined) return emptyValue;
   const value = /^\d+$/.test(text) ? Number(text) : NaN;
   const inRange = Number.isSafeInteger(value) && value >= min && (max === undefined || value <= max);
   if (!inRange) {
     const range = max === undefined ? `de ${min} ou mais` : `de ${min} a ${max}`;
-    throw new InputError(name, `${label} precisa ser um número inteiro ${range}.`);
+    const verb = label.startsWith('Os ') ? 'precisam' : 'precisa';
+    throw new InputError(name, `${label} ${verb} ser um número inteiro ${range}.`);
   }
   return value;
 }

@@ -6,6 +6,7 @@ import { calculateVacation } from './core/vacation.js';
 import { calculateThirteenth } from './core/thirteenth.js';
 import { TERMINATION_TYPES, calculateTermination } from './core/termination.js';
 import { readMoney, readInt, readDate, readCheckbox } from './ui/forms.js';
+import { tabFromHash } from './ui/tabs.js';
 import {
   esc,
   formatDateBR,
@@ -61,7 +62,7 @@ const TABS = {
     read: (form) =>
       collect((t) => ({
         grossSalary: t(() => readMoney(form, 'grossSalary', { required: true })),
-        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes' })),
+        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes', emptyValue: 0 })),
         alimony: t(() => readMoney(form, 'alimony')),
         otherDeductions: t(() => readMoney(form, 'otherDeductions')),
       })),
@@ -82,9 +83,9 @@ const TABS = {
         salary: t(() => readMoney(form, 'salary', { required: true })),
         averageExtras: t(() => readMoney(form, 'averageExtras')),
         vacationDays: t(() => readInt(form, 'vacationDays', { min: 5, max: 30, label: 'Os dias de férias' })),
-        soldDays: t(() => readInt(form, 'soldDays', { min: 0, max: 10, label: 'Os dias vendidos' })),
+        soldDays: t(() => readInt(form, 'soldDays', { min: 0, max: 10, label: 'Os dias vendidos', emptyValue: 0 })),
         advanceThirteenth: readCheckbox(form, 'advanceThirteenth'),
-        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes' })),
+        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes', emptyValue: 0 })),
       })),
     calculate: calculateVacation,
     render: (result) => renderVacation(result),
@@ -96,7 +97,7 @@ const TABS = {
         salary: t(() => readMoney(form, 'salary', { required: true })),
         averageExtras: t(() => readMoney(form, 'averageExtras')),
         months: t(() => readInt(form, 'months', { min: 1, max: 12, label: 'Os meses trabalhados' })),
-        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes' })),
+        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes', emptyValue: 0 })),
       })),
     calculate: calculateThirteenth,
     render: (result) => renderThirteenth(result),
@@ -123,10 +124,10 @@ const TABS = {
         expiredVacation: readCheckbox(form, 'expiredVacation'),
         fgtsBalance: t(() => readMoney(form, 'fgtsBalance', { emptyValue: null })),
         thirteenthAdvance: t(() => readMoney(form, 'thirteenthAdvance')),
-        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes' })),
+        dependents: t(() => readInt(form, 'dependents', { max: 20, label: 'Os dependentes', emptyValue: 0 })),
       })),
     calculate: calculateTermination,
-    render: (result, input) => renderTermination(result, input),
+    render: (result, input) => renderTermination(result, input, yearData.year),
   },
 };
 
@@ -135,6 +136,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 
 let yearData = getYearData(availableYears[0]);
 const timers = new Map();
+const openMemos = new Map();
 
 // ---------- erros junto dos campos ----------
 
@@ -187,6 +189,13 @@ function summaryHtml(form) {
 
 // ---------- cálculo ----------
 
+/** Lê em voz alta só o total (ou o erro) da aba aberta, e não a tabela inteira a cada tecla. */
+function announce(id, text) {
+  if (document.getElementById(`painel-${id}`).hidden) return;
+  const status = document.getElementById('aviso-leitor');
+  if (status.textContent !== text) status.textContent = text;
+}
+
 /** @returns {HTMLElement|null} primeiro campo com erro, se houver */
 function run(id) {
   const form = document.getElementById(`f-${id}`);
@@ -194,10 +203,18 @@ function run(id) {
   const summary = $('[data-summary]', form.closest('.layout'));
   const tab = TABS[id];
   clearErrors(form);
+  // Com erro na tela não há memórias: vale o estado de antes dele.
+  const memos = [...output.querySelectorAll('details.memo')];
+  if (memos.length > 0) openMemos.set(id, memos.map((item) => item.open));
   try {
     const input = tab.read(form);
     const result = tab.calculate(input, yearData);
+    // Recalcular troca o HTML: mantém abertas as memórias que a pessoa já abriu.
     output.innerHTML = tab.render(result, input);
+    output.querySelectorAll('details.memo').forEach((item, index) => {
+      item.open = openMemos.get(id)?.[index] ?? false;
+    });
+    announce(id, $('.net', output).innerText.replace(/\s+/g, ' '));
     summary.innerHTML = summaryHtml(form);
     return null;
   } catch (error) {
@@ -210,6 +227,7 @@ function run(id) {
         : errors[0].message,
     );
     summary.innerHTML = '';
+    announce(id, output.textContent);
     return marked[0] ?? null;
   }
 }
@@ -301,7 +319,6 @@ function loadAllExamples() {
 // ---------- abas ----------
 
 function activateTab(id, { focus = false, updateHash = true } = {}) {
-  if (!TABS[id]) id = tabIds[0];
   for (const tabId of tabIds) {
     const selected = tabId === id;
     const tab = document.getElementById(`aba-${tabId}`);
@@ -309,6 +326,11 @@ function activateTab(id, { focus = false, updateHash = true } = {}) {
     tab.tabIndex = selected ? 0 : -1;
     document.getElementById(`painel-${tabId}`).hidden = !selected;
     if (selected && focus) tab.focus();
+    // Em telas estreitas a lista de abas rola: traz a aba ativa para dentro, sem mexer na página.
+    if (selected) {
+      const list = tab.parentElement;
+      list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+    }
   }
   if (updateHash && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
 }
@@ -333,8 +355,12 @@ function setupTabs() {
     event.preventDefault();
     activateTab(tabIds[targets[event.key]], { focus: true });
   });
-  window.addEventListener('hashchange', () => activateTab(location.hash.slice(1), { updateHash: false }));
-  activateTab(location.hash.slice(1), { updateHash: Boolean(location.hash) });
+  window.addEventListener('hashchange', () => {
+    // Outras âncoras, como a de "Pular para o conteúdo", não trocam de aba.
+    const id = tabFromHash(location.hash, tabIds);
+    if (id) activateTab(id, { updateHash: false });
+  });
+  activateTab(tabFromHash(location.hash, tabIds) ?? tabIds[0], { updateHash: false });
 }
 
 // ---------- ano, tema, impressão ----------

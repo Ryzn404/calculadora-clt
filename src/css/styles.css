@@ -282,10 +282,6 @@ main {
   border-bottom-color: var(--accent);
 }
 
-.panel:focus {
-  outline: none;
-}
-
 /* Formulário e resultado */
 
 .layout {
@@ -524,6 +520,22 @@ details.memo summary {
   touch-action: manipulation;
 }
 
+/* display: flex tira a seta padrão do summary. */
+details.memo summary::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.75rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+details.memo[open] summary::before {
+  transform: rotate(45deg);
+}
+
 .memo-body {
   padding: 0 1rem 1rem;
   overflow-x: auto;
@@ -533,8 +545,13 @@ details.memo summary {
   margin: 0 0 0.5rem;
 }
 
-.memo-table thead th {
+.memo-table thead th:first-child,
+.memo-table:not(.kv) td:first-child {
   text-align: left;
+}
+
+.memo-table thead th {
+  text-align: right;
   font-size: 0.875rem;
   color: var(--muted);
   border-bottom: 2px solid var(--border);
@@ -621,7 +638,8 @@ a {
 
 @media print {
   :root,
-  :root[data-theme='dark'] {
+  :root[data-theme='dark'],
+  :root:not([data-theme='light']) {
     color-scheme: light;
     --bg: #fff;
     --surface: #fff;
@@ -717,6 +735,11 @@ a {
 
   .memo-body {
     overflow: visible;
+  }
+
+  .memo-title,
+  .print-summary h3 {
+    break-after: avoid;
   }
 
   details.memo,
