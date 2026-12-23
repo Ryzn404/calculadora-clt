@@ -46,6 +46,7 @@ Tests: `npm test` (Node's built-in `node --test`, no dependencies). Lint: `npm i
 flowchart LR
   subgraph Browser
     HTML[index.html + styles.css] --> APP[js/app.js<br>tabs, theme, year]
+    APP --> TABS[js/ui/tabs.js<br>tab from the URL]
     APP --> FORMS[js/ui/forms.js<br>reads and validates fields]
     APP --> RENDER[js/ui/render.js<br>calculation breakdown]
   end
