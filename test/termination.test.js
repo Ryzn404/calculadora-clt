@@ -213,3 +213,29 @@ test('saldo com admissão e desligamento no mesmo fevereiro conta dias reais', (
   assert.equal(calculateTermination({ ...base, admissionDate: '2026-02-27', terminationDate: '2026-02-28' }, data).salaryBalance, 20000);
   assert.equal(calculateTermination({ ...base, admissionDate: '2026-02-01', terminationDate: '2026-02-28' }, data).salaryBalance, 300000);
 });
+
+test('justa causa no dia em que o período aquisitivo se fecha paga as férias adquiridas', () => {
+  const base = { type: 'for_cause', salary: 300000, terminationDate: '2026-06-15' };
+  const closed = calculateTermination({ ...base, admissionDate: '2025-06-16' }, data);
+  assert.equal(closed.completedVacationPay + closed.completedVacationBonus, 400000);
+  const open = calculateTermination({ ...base, admissionDate: '2025-06-17' }, data);
+  assert.equal(open.completedVacationPay, 0);
+});
+
+test('férias vencidas exigem um período aquisitivo completo antes do desligamento', () => {
+  const base = { type: 'without_cause', salary: 300000, terminationDate: '2026-06-15', expiredVacation: true };
+  assert.throws(
+    () => calculateTermination({ ...base, admissionDate: '2026-01-05' }, data),
+    (error) => error.field === 'expiredVacation',
+  );
+  assert.equal(calculateTermination({ ...base, admissionDate: '2025-06-15' }, data).expiredVacationPay, 300000);
+});
+
+test('saldo estimado do FGTS não repete o mês da rescisão', () => {
+  const base = { type: 'without_cause', salary: 300000, notice: 'worked' };
+  const balance = (admissionDate, terminationDate) =>
+    calculateTermination({ ...base, admissionDate, terminationDate }, data).fgts.balance;
+  assert.equal(balance('2026-01-01', '2026-03-31'), 48000); // janeiro e fevereiro
+  assert.equal(balance('2026-01-16', '2026-03-10'), 36800); // 16 dias de janeiro + fevereiro
+  assert.equal(balance('2026-03-02', '2026-03-31'), 0);
+});

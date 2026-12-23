@@ -95,7 +95,7 @@ Where the law leaves room, the calculator follows these readings (details in the
 9. Periods starting on Jan 31 or Feb 29 end on the next day when the final month lacks that day (Civil Code art. 132 §3).
 10. In severance, 13th salary fractions run to the projected end date, even into the next year, and are taxed together.
 11. Paid notice and paid unused vacation + 1/3 have no INSS and no income tax; the salary balance uses the monthly table and the 13th salary is taxed separately.
-12. The FGTS deposit applies to salary balance, paid notice and 13th salary (not to paid vacation); the fine applies to the balance entered plus that deposit. Without a balance, it estimates 8% of the salary per full month, with no interest. The part of the 13th salary already advanced is left out of the month's deposit, since its FGTS was deposited when it was paid.
+12. The FGTS deposit applies to salary balance, paid notice and 13th salary (not to paid vacation); the fine applies to the balance entered plus that deposit. Without a balance, it estimates 8% of the salary from admission to the month before termination, with no interest. The part of the 13th salary already advanced is left out of the month's deposit, since its FGTS was deposited when it was paid.
 13. On resignation without serving notice, the 30-day deduction does not change the INSS or tax base, and net pay never goes below zero.
 14. If an accrual period closes on the last day worked or within the projected notice, full vacation + 1/3 is added automatically (CLT arts. 146 and 487 §1); the "overdue vacation" option is only for an earlier period not yet taken.
 
