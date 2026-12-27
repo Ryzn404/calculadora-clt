@@ -656,8 +656,16 @@ a {
   }
 
   .result-table th,
-  .result-table td {
+  .result-table td,
+  .memo-table.kv th,
+  .memo-table.kv td {
     padding-inline: 0.1875rem;
+    font-size: 0.875rem;
+  }
+
+  .memo-table:not(.kv) th,
+  .memo-table:not(.kv) td {
+    font-size: 0.75rem;
   }
 }
 

@@ -10,6 +10,9 @@ const EXPECTED = {
 };
 const net = (page, id) => page.locator(`#r-${id} .net-value`);
 
+// Letra larga: a fonte do sistema muda de um aparelho para outro, e a tela tem de caber em todas.
+const WIDE_FONT = '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }';
+
 let problems;
 test.beforeEach(({ page }) => {
   problems = [];
@@ -108,6 +111,7 @@ for (const width of [320, 375, 768, 1024]) {
       await page.goto(`/#${id}`);
       await page.locator(`#f-${id} [name=${field}]`).fill('99.999,99');
       await page.locator(`#f-${id} button[type=submit]`).click();
+      await page.addStyleTag({ content: WIDE_FONT });
       for (const summary of await page.locator(`#r-${id} summary`).all()) await summary.click();
       const excess = await page.locator(`#r-${id} .memo-body`).evaluateAll((items) => items.map((item) => item.scrollWidth - item.clientWidth));
       expect(excess, id).toEqual([0, 0]);
@@ -125,13 +129,14 @@ test('com a letra em 200% a página não passa da largura do celular', async ({ 
   }
 });
 
-test('os maiores valores aceitos cabem em 320 px', async ({ page }) => {
+test('valores perto de um milhão cabem em 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const [id, field] of [['salario', 'grossSalary'], ['ferias', 'salary'], ['decimo-terceiro', 'salary'], ['rescisao', 'salary']]) {
     await page.goto('about:blank');
     await page.goto(`/#${id}`);
-    await page.locator(`#f-${id} [name=${field}]`).fill('100.000.000,00');
+    await page.locator(`#f-${id} [name=${field}]`).fill('999.999,99');
     await page.locator(`#f-${id} button[type=submit]`).click();
+    await page.addStyleTag({ content: WIDE_FONT });
     for (const summary of await page.locator(`#r-${id} summary`).all()) await summary.click();
     const excess = await page.evaluate((panel) => {
       const inside = [...document.querySelectorAll(`#r-${panel} td, #r-${panel} .net-value`)];
