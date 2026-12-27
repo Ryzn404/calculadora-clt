@@ -57,11 +57,11 @@ test('parseBRL devolve null para entradas inválidas', () => {
 });
 
 test('formatBRL formata centavos como reais', () => {
-  assert.equal(formatBRL(350000), 'R$ 3.500,00');
-  assert.equal(formatBRL(0), 'R$ 0,00');
-  assert.equal(formatBRL(5), 'R$ 0,05');
-  assert.equal(formatBRL(123456789), 'R$ 1.234.567,89');
-  assert.equal(formatBRL(-1234), '-R$ 12,34');
+  assert.equal(formatBRL(350000), 'R$\u00a03.500,00');
+  assert.equal(formatBRL(0), 'R$\u00a00,00');
+  assert.equal(formatBRL(5), 'R$\u00a00,05');
+  assert.equal(formatBRL(123456789), 'R$\u00a01.234.567,89');
+  assert.equal(formatBRL(-1234), '-R$\u00a012,34');
 });
 
 test('formatRateBp formata alíquotas', () => {

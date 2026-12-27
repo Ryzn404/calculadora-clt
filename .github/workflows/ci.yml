@@ -30,9 +30,29 @@ jobs:
       - run: npm run lint
       - run: npm test
 
+  e2e:
+    name: Navegador (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, projects: --project=chromium }
+          - { browser: firefox, projects: --project=firefox }
+          - { browser: webkit, projects: --project=webkit --project=iphone }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test ${{ matrix.projects }}
+
   deploy:
     name: Publicar no GitHub Pages
-    needs: test
+    needs: [test, e2e]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

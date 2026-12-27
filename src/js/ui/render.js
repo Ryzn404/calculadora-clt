@@ -50,14 +50,17 @@ function details(title, content) {
   return `<details class="memo"><summary>${esc(title)}</summary><div class="memo-body">${content}</div></details>`;
 }
 
+/** Só o número: nas tabelas de colunas estreitas o "R$" vai no cabeçalho. */
+const amount = (cents) => formatBRL(cents).replace(/^R\$\s/, '');
+
 function inssDetails(inss, title = 'Memória de cálculo: INSS') {
   const rows = inss.brackets
     .map(
       (bracket) => `<tr>
-        <td>${formatBRL(bracket.from)} a ${formatBRL(bracket.upTo)}</td>
+        <td>${amount(bracket.from)} a ${amount(bracket.upTo)}</td>
         <td>${formatRateBp(bracket.rateBp)}</td>
-        <td>${formatBRL(bracket.taxable)}</td>
-        <td>${formatBRL(bracket.amount)}</td>
+        <td>${amount(bracket.taxable)}</td>
+        <td>${amount(bracket.amount)}</td>
       </tr>`,
     )
     .join('');
@@ -66,9 +69,9 @@ function inssDetails(inss, title = 'Memória de cálculo: INSS') {
     title,
     `<p>Base de cálculo: <strong>${formatBRL(inss.base)}</strong>. Cada alíquota incide só sobre a parte da base dentro da faixa.</p>
     <table class="memo-table">
-      <thead><tr><th scope="col">Faixa</th><th scope="col">Alíquota</th><th scope="col">Base na faixa</th><th scope="col">Valor</th></tr></thead>
+      <thead><tr><th scope="col">Faixa (R$)</th><th scope="col">Alíquota</th><th scope="col">Base na faixa (R$)</th><th scope="col">Valor (R$)</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr><th scope="row" colspan="3">Total do INSS</th><td>${formatBRL(inss.total)}</td></tr></tfoot>
+      <tfoot><tr><th scope="row" colspan="3">Total do INSS</th><td>${amount(inss.total)}</td></tr></tfoot>
     </table>${capped}`,
   );
 }
@@ -77,7 +80,7 @@ function irrfDetails(irrf, taxableIncome, { title = 'Memória de cálculo: Impos
   const legalChosen = irrf.method === 'legal';
   const reduction =
     irrf.reduction > 0
-      ? `<tr><th scope="row">Redução da Lei 15.270/2025</th><td>− ${formatBRL(irrf.reduction)}</td></tr>`
+      ? `<tr><th scope="row">Redução da Lei 15.270/2025</th><td>−\u00a0${formatBRL(irrf.reduction)}</td></tr>`
       : '';
   return details(
     title,

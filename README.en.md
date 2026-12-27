@@ -40,6 +40,8 @@ npm start            # serves http://localhost:8080
 
 Tests: `npm test` (Node's built-in `node --test`, no dependencies). Lint: `npm install`, then `npm run lint`.
 
+Browser tests: `npx playwright install chromium firefox webkit` (once), then `npm run test:e2e`. They cover Chromium, Firefox, WebKit (Safari's engine) and an iPhone profile, with axe accessibility checks.
+
 ## Architecture
 
 ```mermaid
@@ -60,7 +62,7 @@ flowchart LR
   end
   DATA[(data/2026.js<br>tables + source + effective date)] --> Core
   APP --> Core
-  CI[GitHub Actions<br>lint + tests] --> PAGES[GitHub Pages<br>publishes src/]
+  CI[GitHub Actions<br>lint + tests + browsers] --> PAGES[GitHub Pages<br>publishes src/]
 ```
 
 The core takes and returns integer cents. The interface only reads the form, calls the core and renders the result. Each year's tables live in `src/js/data/<year>.js`; adding 2027 means creating `2027.js` and registering it in `src/js/data/index.js`.
@@ -107,7 +109,7 @@ Where the law leaves room, the calculator follows these readings (details in the
 - **Core separated from the UI.** Formulas are pure functions tested with `node --test`, with no browser and no dependencies.
 - **One JavaScript data module per year.** Allows comments next to each value and works in browsers without JSON module support. Tests pin the values and check that the bracket deductions keep the tax continuous.
 - **Official examples as tests.** Changing the tax formula breaks the Receita Federal examples.
-- **One development dependency.** ESLint runs in CI; tests and the site depend on nothing.
+- **Development dependencies only.** ESLint, Playwright and axe run in CI; the site and the calculation tests depend on nothing.
 
 ## Next steps
 

@@ -16,9 +16,9 @@ const termination = (input) => {
 };
 
 test('memória do IR mostra o rendimento inteiro, não a base limitada ao teto do INSS', () => {
-  assert.equal(taxable(renderSalary(calculateNetSalary({ grossSalary: 1000000 }, data))), 'R$ 10.000,00');
-  assert.equal(taxable(renderVacation(calculateVacation({ salary: 900000 }, data))), 'R$ 12.000,00');
-  assert.equal(taxable(renderThirteenth(calculateThirteenth({ salary: 1000000 }, data))), 'R$ 10.000,00');
+  assert.equal(taxable(renderSalary(calculateNetSalary({ grossSalary: 1000000 }, data))), 'R$\u00a010.000,00');
+  assert.equal(taxable(renderVacation(calculateVacation({ salary: 900000 }, data))), 'R$\u00a012.000,00');
+  assert.equal(taxable(renderThirteenth(calculateThirteenth({ salary: 1000000 }, data))), 'R$\u00a010.000,00');
 });
 
 test('avisa quando os descontos passam do salário', () => {

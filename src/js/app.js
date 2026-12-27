@@ -179,7 +179,7 @@ function summaryHtml(form) {
     if (control.type === 'checkbox') value = control.checked ? 'Sim' : 'Não';
     else if (control.tagName === 'SELECT') value = control.selectedOptions[0]?.text ?? '';
     else if (control.type === 'date') value = control.value ? formatDateBR(control.value) : '';
-    else if ('money' in control.dataset) value = control.value ? `R$ ${control.value}` : '';
+    else if ('money' in control.dataset) value = control.value ? formatBRL(parseBRL(control.value) ?? 0) : '';
     else value = control.value;
     rows.push([label, value || 'não informado']);
   }
@@ -202,6 +202,8 @@ function run(id) {
   const output = document.getElementById(`r-${id}`);
   const summary = $('[data-summary]', form.closest('.layout'));
   const tab = TABS[id];
+  clearTimeout(timers.get(id));
+  timers.delete(id);
   clearErrors(form);
   // Com erro na tela não há memórias: vale o estado de antes dele.
   const memos = [...output.querySelectorAll('details.memo')];
@@ -239,6 +241,14 @@ function runAll() {
 function schedule(id) {
   clearTimeout(timers.get(id));
   timers.set(id, setTimeout(() => run(id), DEBOUNCE_MS));
+}
+
+/** Calcula já o que ainda esperava a pausa na digitação. */
+function flushScheduled() {
+  for (const [id, timer] of timers) {
+    clearTimeout(timer);
+    run(id);
+  }
 }
 
 // ---------- formulários ----------
@@ -293,7 +303,6 @@ function setupForms() {
     const form = document.getElementById(`f-${id}`);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      clearTimeout(timers.get(id));
       run(id)?.focus();
     });
     form.addEventListener('input', () => schedule(id));
@@ -319,6 +328,8 @@ function loadAllExamples() {
 // ---------- abas ----------
 
 function activateTab(id, { focus = false, updateHash = true } = {}) {
+  // O aviso do leitor de tela é da aba que estava aberta.
+  document.getElementById('aviso-leitor').textContent = '';
   for (const tabId of tabIds) {
     const selected = tabId === id;
     const tab = document.getElementById(`aba-${tabId}`);
@@ -404,6 +415,7 @@ function setupPrint() {
   document.getElementById('imprimir').addEventListener('click', () => window.print());
   let closed = [];
   window.addEventListener('beforeprint', () => {
+    flushScheduled();
     closed = [...document.querySelectorAll('details.memo:not([open])')];
     for (const item of closed) item.open = true;
   });

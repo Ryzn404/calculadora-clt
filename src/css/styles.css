@@ -267,7 +267,6 @@ main {
   background: none;
   border: 0;
   border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation;
@@ -286,6 +285,7 @@ main {
 
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
@@ -557,7 +557,7 @@ details.memo[open] summary::before {
   border-bottom: 2px solid var(--border);
 }
 
-.memo-table tfoot th,
+.memo-table tfoot th[scope='row'],
 .memo-table tfoot td {
   font-weight: 700;
 }
@@ -600,8 +600,8 @@ a {
 
 .sources a,
 .repo a {
-  display: inline-block;
   padding-block: 0.125rem;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 719px) {
@@ -624,6 +624,64 @@ a {
   .result-table td,
   .memo-table td {
     white-space: normal;
+  }
+}
+
+/* Tabelas da memória de cálculo em colunas estreitas */
+@media (max-width: 1023px) {
+  .memo-table th,
+  .memo-table td {
+    padding-inline: 0.1875rem;
+  }
+
+  .memo-table:not(.kv) th,
+  .memo-table:not(.kv) td {
+    font-size: 0.875rem;
+    white-space: normal;
+  }
+
+  .memo-body {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* Letra muito aumentada: o valor desce para a linha de baixo em vez de estourar a tela */
+.result {
+  container-type: inline-size;
+}
+
+@container (max-width: 17rem) {
+  .net-value {
+    font-size: 1.5rem;
+  }
+
+  .result-table th,
+  .result-table td {
+    padding-inline: 0.1875rem;
+  }
+}
+
+@container (max-width: 15rem) {
+  .net-value {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .result-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-table th,
+  .result-table td {
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .result-table td {
+    margin-left: auto;
   }
 }
 

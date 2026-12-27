@@ -39,7 +39,7 @@
       <div class="toolbar">
         <div class="year-picker">
           <label for="ano">Ano</label>
-          <select id="ano" name="ano"></select>
+          <select id="ano" name="ano" autocomplete="off"></select>
         </div>
         <button type="button" class="btn" id="tema">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -53,7 +53,7 @@
     </div>
   </header>
 
-  <p class="disclaimer" role="note"><span class="wrap">Estimativa: não substitui o cálculo do RH ou do contador.</span></p>
+  <aside class="disclaimer" aria-label="Aviso"><span class="wrap">Estimativa: não substitui o cálculo do RH ou do contador.</span></aside>
 
   <noscript><p class="disclaimer"><span class="wrap">Esta calculadora precisa de JavaScript ativado para funcionar.</span></p></noscript>
   <p class="sr-only" id="aviso-leitor" role="status"></p>
@@ -68,7 +68,7 @@
 
       <section id="painel-salario" class="panel" role="tabpanel" aria-labelledby="aba-salario" hidden>
         <div class="layout">
-          <form class="card form-card" id="f-salario" data-tab="salario" novalidate>
+          <form class="card form-card" id="f-salario" data-tab="salario" novalidate autocomplete="off">
             <h2>Salário líquido</h2>
           <div class="field">
             <label for="s-grossSalary">Salário bruto mensal</label>
@@ -108,7 +108,7 @@
 
       <section id="painel-ferias" class="panel" role="tabpanel" aria-labelledby="aba-ferias" hidden>
         <div class="layout">
-          <form class="card form-card" id="f-ferias" data-tab="ferias" novalidate>
+          <form class="card form-card" id="f-ferias" data-tab="ferias" novalidate autocomplete="off">
             <h2>Férias</h2>
           <div class="field">
             <label for="f-salary">Salário mensal</label>
@@ -157,7 +157,7 @@
 
       <section id="painel-decimo-terceiro" class="panel" role="tabpanel" aria-labelledby="aba-decimo-terceiro" hidden>
         <div class="layout">
-          <form class="card form-card" id="f-decimo-terceiro" data-tab="decimo-terceiro" novalidate>
+          <form class="card form-card" id="f-decimo-terceiro" data-tab="decimo-terceiro" novalidate autocomplete="off">
             <h2>13º salário</h2>
           <div class="field">
             <label for="d-salary">Salário mensal</label>
@@ -197,7 +197,7 @@
 
       <section id="painel-rescisao" class="panel" role="tabpanel" aria-labelledby="aba-rescisao" hidden>
         <div class="layout">
-          <form class="card form-card" id="f-rescisao" data-tab="rescisao" novalidate>
+          <form class="card form-card" id="f-rescisao" data-tab="rescisao" novalidate autocomplete="off">
             <h2>Rescisão</h2>
           <div class="field">
             <label for="r-type">Tipo de rescisão</label>

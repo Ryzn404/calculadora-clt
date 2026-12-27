@@ -80,7 +80,7 @@ export function parseBRL(text) {
 
 /**
  * @param {number} cents
- * @returns {string} "R$ 1.234,56"
+ * @returns {string} "R$ 1.234,56", com espaço que não quebra linha
  */
 export function formatBRL(cents) {
   const negative = cents < 0;
@@ -89,7 +89,7 @@ export function formatBRL(cents) {
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const centavos = String(abs % 100).padStart(2, '0');
-  return `${negative ? '-' : ''}R$ ${reais},${centavos}`;
+  return `${negative ? '-' : ''}R$\u00a0${reais},${centavos}`;
 }
 
 /**

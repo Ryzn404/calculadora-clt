@@ -40,6 +40,8 @@ npm start            # abre em http://localhost:8080
 
 Testes: `npm test` (usa o `node --test`, sem dependências). Lint: `npm install` e depois `npm run lint`.
 
+Testes no navegador: `npx playwright install chromium firefox webkit` (uma vez) e depois `npm run test:e2e`. Cobrem Chromium, Firefox, WebKit (motor do Safari) e um perfil de iPhone, com checagem de acessibilidade pelo axe.
+
 ## Arquitetura
 
 ```mermaid
@@ -60,7 +62,7 @@ flowchart LR
   end
   DATA[(data/2026.js<br>tabelas + fonte + vigência)] --> Núcleo
   APP --> Núcleo
-  CI[GitHub Actions<br>lint + testes] --> PAGES[GitHub Pages<br>publica src/]
+  CI[GitHub Actions<br>lint + testes + navegadores] --> PAGES[GitHub Pages<br>publica src/]
 ```
 
 O núcleo recebe e devolve centavos inteiros. A interface só lê o formulário, chama o núcleo e desenha o resultado. As tabelas de cada ano ficam em `src/js/data/<ano>.js`; para 2027 basta criar `2027.js` e registrar o ano em `src/js/data/index.js`.
@@ -107,7 +109,7 @@ Onde a lei deixa margem, a calculadora segue a leitura abaixo:
 - **Núcleo separado da interface.** As fórmulas são funções puras, testadas com `node --test` sem navegador e sem dependências. A interface não sabe nada de imposto.
 - **Dados como módulo JavaScript, um arquivo por ano.** Permite comentários ao lado de cada valor e funciona em navegadores sem suporte a `import ... with { type: 'json' }`. Os testes fixam os valores e conferem a continuidade das parcelas a deduzir.
 - **Exemplos oficiais viram testes.** Se alguém mexer na fórmula do IR, os exemplos da Receita quebram.
-- **Uma dependência, só de desenvolvimento.** O ESLint roda no CI; testes e site não dependem de nada.
+- **Dependências só de desenvolvimento.** ESLint, Playwright e axe rodam no CI; o site e os testes de cálculo não dependem de nada.
 
 ## Próximos passos
 
